@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFC53D"/>
+      <stop offset="0.5" stop-color="#F08A1A"/>
+      <stop offset="1" stop-color="#DE3A0C"/>
+    </linearGradient>
+    <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBC23C"/>
+      <stop offset="0.45" stop-color="#F28A1C"/>
+      <stop offset="1" stop-color="#DE370B"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFDE6E"/>
+      <stop offset="1" stop-color="#F5901C"/>
+    </linearGradient>
+    <linearGradient id="tailGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F59A22"/>
+      <stop offset="1" stop-color="#D9340B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+
+  <!-- Outer ring, open at the bottom -->
+  <path d="M683.8 857.3 A392 392 0 1 0 340.2 857.3" fill="none" stroke="url(#ringGrad)" stroke-width="46" stroke-linecap="round"/>
+
+  <!-- Big flame -->
+  <path d="M512 145
+           C552 200 600 245 632 315
+           C600 300 575 300 556 312
+           C606 380 640 448 636 520
+           C632 610 592 678 545 735
+           L479 735
+           C432 678 392 610 388 520
+           C384 448 418 380 468 312
+           C449 300 424 300 392 315
+           C424 245 472 200 512 145 Z"
+        fill="url(#flameGrad)"/>
+
+  <!-- Inner golden flame -->
+  <path d="M512 250
+           C552 320 592 390 592 475
+           C592 570 560 645 512 705
+           C464 645 432 570 432 475
+           C432 390 472 320 512 250 Z"
+        fill="url(#goldGrad)"/>
+
+  <!-- Flame tails that end in the bottom diamond tip -->
+  <path d="M414 690 C420 774 460 856 512 924 C476 856 456 792 452 722 Z" fill="url(#tailGrad)"/>
+  <path d="M610 690 C604 774 564 856 512 924 C548 856 568 792 572 722 Z" fill="url(#tailGrad)"/>
+  <path d="M512 700 C548 790 552 858 512 940 C472 858 476 790 512 700 Z" fill="url(#tailGrad)"/>
+
+  <!-- Rocket exhaust -->
+  <path d="M512 668 C530 708 534 740 512 778 C490 740 494 708 512 668 Z" fill="url(#goldGrad)"/>
+
+  <!-- Rocket fins -->
+  <path d="M456 585 L398 690 L456 662 Z" fill="#FFFFFF"/>
+  <path d="M568 585 L626 690 L568 662 Z" fill="#FFFFFF"/>
+
+  <!-- Rocket body -->
+  <path d="M512 288
+           C548 344 570 408 570 472
+           L570 648
+           L454 648
+           L454 472
+           C454 408 476 344 512 288 Z"
+        fill="#FFFFFF"/>
+
+  <!-- Nozzle -->
+  <path d="M478 646 L546 646 L536 680 L488 680 Z" fill="#F28A1C"/>
+
+  <!-- Nose seam -->
+  <path d="M463 394 Q512 370 561 394" fill="none" stroke="#F5A623" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Porthole -->
+  <circle cx="512" cy="462" r="40" fill="#F28A1C"/>
+  <circle cx="512" cy="462" r="23" fill="#FFFFFF"/>
+</svg>
