@@ -1,0 +1,14 @@
+[Unit]
+Description=Ember Buy Bot (Telegram alerts for Ember Launchpad tokens)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ember-buy-bot
+ExecStart=/usr/bin/node dist/index.js
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
