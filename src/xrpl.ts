@@ -57,24 +57,34 @@ function retryDelayMs(message: string): number {
 }
 
 export class XrplRpc {
+  private readonly urls: string[];
+  private current = 0;
+
   constructor(
-    private readonly rpcUrl: string,
+    rpcUrls: string | string[],
     private readonly fetchImpl: FetchLike = fetch,
-  ) {}
+  ) {
+    const list = Array.isArray(rpcUrls) ? rpcUrls : [rpcUrls];
+    this.urls = list.length > 0 ? list : ['https://xrplcluster.com'];
+  }
 
   async call<T = any>(method: string, params: unknown[] = []): Promise<T> {
     const body = JSON.stringify({ method, params });
-    const maxAttempts = 4;
+    // One extra round lets every server in the list fail twice before giving up.
+    const maxAttempts = Math.max(4, this.urls.length * 2);
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       let response: Response;
       try {
-        response = await this.fetchImpl(this.rpcUrl, {
+        response = await this.fetchImpl(this.urls[this.current]!, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body,
-          signal: AbortSignal.timeout(20_000),
+          signal: AbortSignal.timeout(15_000),
         });
       } catch (error) {
+        // Switch to the next server at once. A blocked port or a slow host
+        // must not stop the bot.
+        if (this.urls.length > 1) this.current = (this.current + 1) % this.urls.length;
         if (attempt < maxAttempts) {
           await sleep(700 * attempt);
           continue;

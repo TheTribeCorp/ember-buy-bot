@@ -57,6 +57,7 @@ export class XrplMonitor {
   private syncWatchPending = false;
   private lastTxRefreshAt = 0;
   private nextRequestId = 1;
+  private wsIndex = 0;
 
   constructor(private readonly deps: MonitorDeps) {}
 
@@ -64,9 +65,14 @@ export class XrplMonitor {
     const { rpc, store, log, config } = this.deps;
     const stored = store.getLastSeenLedger();
     if (stored === null) {
-      const current = await rpc.currentValidatedLedger();
-      store.setLastSeenLedger(current);
-      log(`[xrpl] Starting at validated ledger ${current}. Older trades are skipped.`);
+      // A failed first RPC call must not stop the bot. The gap fill retries.
+      try {
+        const current = await rpc.currentValidatedLedger();
+        store.setLastSeenLedger(current);
+        log(`[xrpl] Starting at validated ledger ${current}. Older trades are skipped.`);
+      } catch (error) {
+        log(`[xrpl] Could not read the current ledger yet: ${(error as Error).message}. The bot will retry.`);
+      }
     } else {
       log(`[xrpl] Resuming from ledger ${stored}. Missed ledgers will be filled from RPC.`);
     }
@@ -87,7 +93,7 @@ export class XrplMonitor {
     this.watchTimer = setInterval(() => {
       if (this.ws?.readyState === WebSocket.OPEN) void this.syncWatchAccounts();
     }, config.watchRefreshMs);
-    log(`[xrpl] Watching ledgers and token accounts on ${config.xrplWssUrl}`);
+    log(`[xrpl] Watching ledgers and token accounts on ${config.xrplWssUrls.join(', ')}`);
   }
 
   stop(): void {
@@ -115,11 +121,14 @@ export class XrplMonitor {
   private connect(): void {
     if (this.stopped) return;
     const { config, log } = this.deps;
+    const urls = config.xrplWssUrls;
+    const url = urls[this.wsIndex % urls.length]!;
     let ws: WebSocket;
     try {
-      ws = new WebSocket(config.xrplWssUrl);
+      ws = new WebSocket(url);
     } catch (error) {
-      log(`[xrpl] Could not open WebSocket: ${(error as Error).message}`);
+      log(`[xrpl] Could not open WebSocket to ${url}: ${(error as Error).message}`);
+      if (urls.length > 1) this.wsIndex = (this.wsIndex + 1) % urls.length;
       this.scheduleReconnect();
       return;
     }
@@ -130,7 +139,7 @@ export class XrplMonitor {
       if (this.ws !== ws) return;
       this.reconnectAttempt = 0;
       this.lastMessageAt = Date.now();
-      log('[xrpl] Connected to the ledger stream.');
+      log(`[xrpl] Connected to the ledger stream on ${url}.`);
       // The gap fill runs beside the live stream, so a slow catch-up never delays new alerts.
       this.startBackfill();
       // On a new connection every watched account must be subscribed again.
@@ -178,6 +187,8 @@ export class XrplMonitor {
       if (this.ws !== ws) return;
       this.ws = null;
       if (this.stopped) return;
+      // Try the next server when a connection drops.
+      if (urls.length > 1) this.wsIndex = (this.wsIndex + 1) % urls.length;
       log('[xrpl] Stream closed. Reconnecting.');
       this.scheduleReconnect();
     });

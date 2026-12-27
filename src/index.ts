@@ -120,7 +120,7 @@ async function main(): Promise<void> {
     for (const chat of store.listChatsWithoutTokens()) store.addChatToken(chat.chat_id, envToken.id);
   }
 
-  const rpc = new XrplRpc(config.xrplRpcUrl);
+  const rpc = new XrplRpc(config.xrplRpcUrls);
   const telegram = new TelegramClient(config.telegramToken, config.telegramApiBase);
   const metrics = new MetricsService({ rpc, store, config, log });
   const alerts = new AlertService({ config, store, metrics, telegram, log });
