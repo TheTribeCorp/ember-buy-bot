@@ -32,8 +32,10 @@ export interface Config {
   /** Optional default token from the environment. Groups can add more with /addtoken. */
   envToken: TokenConfig | null;
   envTokenUrl: string | null;
-  xrplRpcUrl: string;
-  xrplWssUrl: string;
+  /** XRPL JSON-RPC servers, tried in order. */
+  xrplRpcUrls: string[];
+  /** XRPL WebSocket servers, tried in order. */
+  xrplWssUrls: string[];
   explorerUrl: string;
   dbPath: string;
   /** Path to the JPEG logo that is uploaded once as the bot profile photo. */

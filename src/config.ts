@@ -7,10 +7,12 @@ import {
   tickerToCurrency,
 } from './format.js';
 
-// Use the public Ripple server for RPC. The xrplcluster free tier has a low
-// unit quota and becomes slow when the bot fills a gap of many ledgers.
-export const MAINNET_RPC = 'https://s1.ripple.com:51234';
+// Public XRPL servers on port 443. Many hosts block other ports, so the
+// port-51234 Ripple server is only a fallback.
+export const MAINNET_RPC = 'https://xrplcluster.com';
 export const MAINNET_WSS = 'wss://xrplcluster.com';
+export const FALLBACK_RPC = 'https://s1.ripple.com:51234';
+export const FALLBACK_WSS = 'wss://s1.ripple.com';
 export const MAINNET_EXPLORER = 'https://livenet.xrpl.org';
 
 export const DEFAULT_EMOJI: Record<MediaKind, string> = {
@@ -166,6 +168,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
 
   const dbPath = path.resolve(String(env.DB_PATH ?? '').trim() || 'data/ember-buy-bot.sqlite');
+  const rpcUrls = commaList(env.XRPL_RPC_URL);
+  const wssUrls = commaList(env.XRPL_WSS_URL);
 
   return {
     telegramToken,
@@ -174,8 +178,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminUserIds,
     envToken: envToken?.token ?? null,
     envTokenUrl: envToken?.tokenUrl ?? null,
-    xrplRpcUrl: String(env.XRPL_RPC_URL ?? '').trim() || MAINNET_RPC,
-    xrplWssUrl: String(env.XRPL_WSS_URL ?? '').trim() || MAINNET_WSS,
+    xrplRpcUrls: rpcUrls.length ? rpcUrls : [MAINNET_RPC, FALLBACK_RPC],
+    xrplWssUrls: wssUrls.length ? wssUrls : [MAINNET_WSS, FALLBACK_WSS],
     explorerUrl: (String(env.XRPL_EXPLORER_URL ?? '').trim() || MAINNET_EXPLORER).replace(/\/$/, ''),
     dbPath,
     botLogoPath: path.resolve(String(env.BOT_LOGO_PATH ?? '').trim() || 'assets/ember-buybot-logo.jpg'),
